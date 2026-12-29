@@ -57,7 +57,13 @@ jobs:
             --set-str LOCALVERSION "-MidoruSU"
           $M olddefconfig
           grep -q '^CONFIG_KSU=y' out/.config
-          $M Image
+          set -o pipefail
+          $M Image 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+
+      - name: Tampilkan error
+        if: failure()
+        run: |
+          grep -n -m 30 -A3 -E "error:|ld\.lld: |undefined symbol|No rule to make|\*\*\* " build.log || echo "build.log kosong atau tidak ada error yang cocok"
 
       - name: Bungkus AnyKernel3
         run: |
